@@ -1,0 +1,11 @@
+node_modules/
+frontend/dist/
+backend/farm.db
+backend/farm.db-shm
+backend/farm.db-wal
+backend/uploads/
+.env
+*.log
+*.zip
+start.sh
+.DS_Store
