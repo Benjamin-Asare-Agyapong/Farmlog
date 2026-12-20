@@ -510,9 +510,9 @@ export default function WorkerLog() {
       )}
 
       {/* Section 1 — Eggs */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
+      <div className="entry-card" style={{ marginBottom: 10 }}>
         <div className="card-header"><div className="icon-box egg"><EggIcon /></div>Eggs Collected</div>
-        <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
+        <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
           <div style={{ flex: 1 }}>
             <label className="text-xs text-secondary" style={{ fontWeight: 600, display: 'block', marginBottom: 4 }}>Trays (×30)</label>
             <Stepper value={form.egg_trays} onChange={v => f('egg_trays', v)} />
@@ -522,11 +522,11 @@ export default function WorkerLog() {
             <Stepper value={form.egg_loose} onChange={v => f('egg_loose', v)} />
           </div>
         </div>
-        <div className="total-panel" style={{ justifyContent: 'center', gap: 8 }}>
-          <EggIcon style={{ fontSize: '1.1rem' }} />
-          <span style={{ fontSize: '1.1rem', fontWeight: 800 }}>Total: {eggTotal} eggs</span>
+        <div className="egg-total-row">
+          <span>Total eggs</span>
+          <strong>{eggTotal.toLocaleString()}</strong>
         </div>
-        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+        <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
           <div style={{ flex: 1 }}>
             <label className="text-xs text-secondary" style={{ fontWeight: 600, display: 'block', marginBottom: 4 }}>Good</label>
             <Stepper value={form.eggs_good} onChange={v => f('eggs_good', v)} />
@@ -539,9 +539,11 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 2 — Broken Eggs */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
-        <div className="card-header"><div className="icon-box broken"><BrokenEggIcon /></div>Broken Eggs</div>
-        <Stepper value={form.broken_eggs} onChange={v => f('broken_eggs', v)} />
+      <div className="entry-card" style={{ marginBottom: 10 }}>
+        <div className="card-header card-header-inline">
+          <div className="icon-box broken"><BrokenEggIcon /></div>Broken Eggs
+          <Stepper value={form.broken_eggs} onChange={v => f('broken_eggs', v)} />
+        </div>
         {form.broken_eggs > 0 && (
           <div style={{ marginTop: 12 }}>
             <label className="text-xs text-secondary" style={{ fontWeight: 600, display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Reason(s)</label>
@@ -555,9 +557,11 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 3 — Mortality */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
-        <div className="card-header"><div className="icon-box mortality"><SkullIcon /></div>Mortality (Dead Birds)</div>
-        <Stepper value={form.dead_birds} onChange={v => f('dead_birds', v)} />
+      <div className="entry-card" style={{ marginBottom: 10 }}>
+        <div className="card-header card-header-inline">
+          <div className="icon-box mortality"><SkullIcon /></div>Dead Birds
+          <Stepper value={form.dead_birds} onChange={v => f('dead_birds', v)} />
+        </div>
         {form.dead_birds > 0 && (
           <div style={{ marginTop: 12 }}>
             <label className="text-xs text-secondary" style={{ fontWeight: 600, display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Suspected Cause(s)</label>
@@ -571,7 +575,7 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 4 — Feed */}
-      {isFeedShift(form.shift) && <div className="entry-card" style={{ marginBottom: 14 }}>
+      {isFeedShift(form.shift) && <div className="entry-card" style={{ marginBottom: 10 }}>
         <div className="card-header"><div className="icon-box feed"><FeedIcon /></div>Feed Given</div>
         <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
           <div style={{ flex: 1 }}>
@@ -592,7 +596,7 @@ export default function WorkerLog() {
       </div>}
 
       {/* Section 5 — Water */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
+      <div className="entry-card" style={{ marginBottom: 10 }}>
         <div className="card-header"><div className="icon-box water"><WaterIcon /></div>Water</div>
         <div className="switch-row">
           <span>Drinkers cleaned & refilled?</span>
@@ -622,9 +626,11 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 6 — Sick Birds */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
-        <div className="card-header"><div className="icon-box hospital"><HospitalIcon /></div>Sick / Isolated Birds</div>
-        <Stepper value={form.sick_birds} onChange={v => f('sick_birds', v)} />
+      <div className="entry-card" style={{ marginBottom: 10 }}>
+        <div className="card-header card-header-inline">
+          <div className="icon-box hospital"><HospitalIcon /></div>Sick / Isolated
+          <Stepper value={form.sick_birds} onChange={v => f('sick_birds', v)} />
+        </div>
         {form.sick_birds > 0 && (
           <div style={{ marginTop: 12 }}>
             <label className="text-xs text-secondary" style={{ fontWeight: 600, display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Symptoms</label>
@@ -638,7 +644,7 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 7 — Medication */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
+      <div className="entry-card" style={{ marginBottom: 10 }}>
         <div className="card-header"><div className="icon-box medicine"><MedicineIcon /></div>Medication & Vaccination</div>
         <div className="switch-row">
           <span>Gave medication/vitamins today?</span>
@@ -662,7 +668,7 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 8 — Environment */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
+      <div className="entry-card" style={{ marginBottom: 10 }}>
         <div className="card-header"><div className="icon-box temp"><ThermometerIcon /></div>Environment & Litter</div>
         <div className="form-group">
           <label>Litter Condition</label>
@@ -687,7 +693,7 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 9 — Notes */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
+      <div className="entry-card" style={{ marginBottom: 10 }}>
         <div className="card-header"><div className="icon-box note"><NoteIcon /></div>Daily Notes</div>
         <textarea
           rows={3}

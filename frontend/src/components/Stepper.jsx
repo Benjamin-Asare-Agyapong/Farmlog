@@ -7,7 +7,7 @@ export default function Stepper({ value, onChange, min = 0, max = 9999, step = 1
   return (
     <div className="stepper">
       <button type="button" onClick={dec} aria-label="Decrease">
-        <MinusIcon style={{ fontSize: '1.1rem' }} />
+        <MinusIcon style={{ fontSize: '0.9rem' }} />
       </button>
       <input
         type="number"
@@ -19,7 +19,7 @@ export default function Stepper({ value, onChange, min = 0, max = 9999, step = 1
         }}
       />
       <button type="button" onClick={inc} aria-label="Increase">
-        <PlusIcon style={{ fontSize: '1.1rem' }} />
+        <PlusIcon style={{ fontSize: '0.9rem' }} />
       </button>
     </div>
   );
