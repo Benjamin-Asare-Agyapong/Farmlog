@@ -1,4 +1,6 @@
-import { Component } from 'react'
+import { Component, useState } from 'react'
+import { avatarUrl } from './utils/avatar'
+import ProfileModal from './components/ProfileModal'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useAuth } from './context/AuthContext'
@@ -12,10 +14,6 @@ import AdminFlocks from './pages/admin/Flocks'
 import WorkerLog from './pages/worker/WorkerLog'
 import WorkerHistory from './pages/worker/WorkerHistory'
 
-function getAvatarUrl(name) {
-  const seed = encodeURIComponent(name || 'user');
-  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
-}
 
 function FarmLogo() {
   return (
@@ -35,18 +33,37 @@ function FarmLogo() {
 
 function AppHeader() {
   const { user, logout } = useAuth();
+  const [showProfile, setShowProfile] = useState(false);
+  const isAdmin = user?.role === 'admin';
+  const avatar = (
+    <img
+      src={avatarUrl(user?.avatar, user?.name)}
+      alt={user?.name}
+      className="user-avatar"
+      style={{ objectFit: 'cover', boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}
+    />
+  );
   return (
     <header className="app-header">
       <div className="app-header-inner">
         <FarmLogo />
         <div className="header-user">
-          <img
-            src={getAvatarUrl(user?.name)}
-            alt={user?.name}
-            className="user-avatar"
-            style={{ objectFit: 'cover', boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}
-          />
-          <span className="header-user-name">{user?.name}</span>
+          {isAdmin ? (
+            <button
+              onClick={() => setShowProfile(true)}
+              title="Edit profile"
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 0, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+            >
+              {avatar}
+              <span className="header-user-name">{user?.name}</span>
+            </button>
+          ) : (
+            <>
+              {avatar}
+              <span className="header-user-name">{user?.name}</span>
+            </>
+          )}
+          {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
           <button className="btn-logout" onClick={logout}>
             <LogoutIcon style={{ fontSize: '0.82rem' }} />
             <span style={{ display: 'none' }} className="logout-label">Log out</span>

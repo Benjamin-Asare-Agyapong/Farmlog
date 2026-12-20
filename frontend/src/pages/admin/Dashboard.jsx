@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../utils/api';
+import { avatarUrl } from '../../utils/avatar';
 import {
   EggIcon, SkullIcon, LogIcon, RoomIcon, WorkerIcon, FlockIcon,
   FeedIcon, BrokenEggIcon, AlertTriangleIcon, CalendarIcon
@@ -57,11 +58,6 @@ function LoadingSkeleton() {
       </div>
     </div>
   );
-}
-
-function getAvatarUrl(name) {
-  const seed = encodeURIComponent(name || 'user');
-  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
 }
 
 export default function Dashboard() {
@@ -227,7 +223,7 @@ export default function Dashboard() {
                   <tr key={w.worker}>
                     <td style={{ fontWeight: 600 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <img src={getAvatarUrl(w.worker)} alt={w.worker} style={{ width: 28, height: 28, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
+                        <img src={avatarUrl(w.avatar, w.worker)} alt={w.worker} style={{ width: 28, height: 28, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
                         {w.worker}
                       </div>
                     </td>

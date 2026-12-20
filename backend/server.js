@@ -84,7 +84,41 @@ app.post('/api/admin/login', (req, res) => {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
   const token = jwt.sign({ id: admin.id, role: 'admin', name: admin.name }, JWT_SECRET, { expiresIn: '7d' });
-  res.json({ token, user: { id: admin.id, name: admin.name, role: 'admin' } });
+  res.json({ token, user: { id: admin.id, name: admin.name, role: 'admin', avatar: admin.avatar || '' } });
+});
+
+const isValidAvatar = (avatar) => avatar === '' || /^[a-z-]{1,30}\/[A-Za-z0-9]{1,30}$/.test(avatar);
+
+app.get('/api/admin/profile', authMiddleware('admin'), (req, res) => {
+  const admin = db.prepare('SELECT id, name, email, avatar FROM admins WHERE id = ?').get(req.user.id);
+  if (!admin) return res.status(404).json({ error: 'Admin not found' });
+  res.json(admin);
+});
+
+app.put('/api/admin/profile', authMiddleware('admin'), (req, res) => {
+  const { name, email, avatar = '', current_password, new_password } = req.body;
+  const admin = db.prepare('SELECT * FROM admins WHERE id = ?').get(req.user.id);
+  if (!admin) return res.status(404).json({ error: 'Admin not found' });
+  if (!name?.trim() || !email?.trim()) return res.status(400).json({ error: 'Name and email are required' });
+  if (!isValidAvatar(avatar)) return res.status(400).json({ error: 'Invalid avatar' });
+
+  let password = admin.password;
+  if (new_password) {
+    if (new_password.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
+    if (!current_password || !bcrypt.compareSync(current_password, admin.password)) {
+      return res.status(400).json({ error: 'Current password is incorrect' });
+    }
+    password = bcrypt.hashSync(new_password, 10);
+  }
+  try {
+    db.prepare('UPDATE admins SET name=?, email=?, avatar=?, password=? WHERE id=?')
+      .run(name.trim(), email.trim(), avatar, password, admin.id);
+  } catch (e) {
+    if (e.message.includes('UNIQUE')) return res.status(400).json({ error: 'Email already in use' });
+    throw e;
+  }
+  const token = jwt.sign({ id: admin.id, role: 'admin', name: name.trim() }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, user: { id: admin.id, name: name.trim(), role: 'admin', avatar } });
 });
 
 app.post('/api/admin/register', (req, res) => {
@@ -111,7 +145,7 @@ app.post('/api/worker/login', (req, res) => {
     WHERE ra.worker_id = ? AND r.active = 1
   `).all(worker.id);
   const token = jwt.sign({ id: worker.id, role: 'worker', name: worker.name }, JWT_SECRET, { expiresIn: '12h' });
-  res.json({ token, user: { id: worker.id, name: worker.name, role: 'worker', rooms } });
+  res.json({ token, user: { id: worker.id, name: worker.name, role: 'worker', avatar: worker.avatar || '', rooms } });
 });
 
 // --- Room Management (Admin) ---
@@ -138,7 +172,7 @@ app.put('/api/rooms/:id', authMiddleware('admin'), (req, res) => {
 
 // --- Worker Management (Admin) ---
 app.get('/api/workers', authMiddleware('admin'), (req, res) => {
-  const workers = db.prepare('SELECT id, name, username, active, created_at FROM workers ORDER BY active DESC, name ASC').all();
+  const workers = db.prepare('SELECT id, name, username, avatar, active, created_at FROM workers ORDER BY active DESC, name ASC').all();
   const assignments = db.prepare('SELECT ra.worker_id, ra.room_id, r.name as room_name FROM room_assignments ra JOIN rooms r ON r.id = ra.room_id').all();
   const workerMap = workers.map(w => ({
     ...w,
@@ -148,13 +182,14 @@ app.get('/api/workers', authMiddleware('admin'), (req, res) => {
 });
 
 app.post('/api/workers', authMiddleware('admin'), (req, res) => {
-  const { name, username, pin } = req.body;
+  const { name, username, pin, avatar = '' } = req.body;
   if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
     return res.status(400).json({ error: 'PIN must be exactly 4 digits' });
   }
+  if (!isValidAvatar(avatar)) return res.status(400).json({ error: 'Invalid avatar' });
   try {
-    const result = db.prepare('INSERT INTO workers (name, username, pin) VALUES (?, ?, ?)').run(name, username, pin);
-    res.json({ id: result.lastInsertRowid, name, username, active: 1, rooms: [] });
+    const result = db.prepare('INSERT INTO workers (name, username, pin, avatar) VALUES (?, ?, ?, ?)').run(name, username, pin, avatar);
+    res.json({ id: result.lastInsertRowid, name, username, avatar, active: 1, rooms: [] });
   } catch (e) {
     if (e.message.includes('UNIQUE')) return res.status(400).json({ error: 'Username already exists' });
     throw e;
@@ -162,17 +197,14 @@ app.post('/api/workers', authMiddleware('admin'), (req, res) => {
 });
 
 app.put('/api/workers/:id', authMiddleware('admin'), (req, res) => {
-  const { name, username, pin, active } = req.body;
+  const { name, username, pin, active, avatar } = req.body;
   if (pin !== undefined && (pin.length !== 4 || !/^\d{4}$/.test(pin))) {
     return res.status(400).json({ error: 'PIN must be exactly 4 digits' });
   }
-  if (pin) {
-    db.prepare('UPDATE workers SET name=?, username=?, pin=?, active=? WHERE id=?')
-      .run(name, username, pin, active ?? 1, req.params.id);
-  } else {
-    db.prepare('UPDATE workers SET name=?, username=?, active=? WHERE id=?')
-      .run(name, username, active ?? 1, req.params.id);
-  }
+  if (avatar !== undefined && !isValidAvatar(avatar)) return res.status(400).json({ error: 'Invalid avatar' });
+  // An omitted avatar or PIN keeps the stored one
+  db.prepare('UPDATE workers SET name=?, username=?, pin=COALESCE(?, pin), avatar=COALESCE(?, avatar), active=? WHERE id=?')
+    .run(name, username, pin || null, avatar ?? null, active ?? 1, req.params.id);
   res.json({ success: true });
 });
 
@@ -373,7 +405,7 @@ app.delete('/api/logs/:id', authMiddleware('worker'), (req, res) => {
 app.get('/api/logs', authMiddleware(), (req, res) => {
   const { date, room_id, worker_id, start_date, end_date } = req.query;
   let sql = `
-    SELECT dl.*, r.name as room_name, w.name as worker_name
+    SELECT dl.*, r.name as room_name, w.name as worker_name, w.avatar as worker_avatar
     FROM daily_logs dl
     JOIN rooms r ON r.id = dl.room_id
     JOIN workers w ON w.id = dl.worker_id
@@ -511,7 +543,7 @@ app.get('/api/stats/chart', authMiddleware('admin'), (req, res) => {
 app.get('/api/stats/workers', authMiddleware('admin'), (req, res) => {
   const today = new Date().toISOString().split('T')[0];
   const rows = db.prepare(`
-    SELECT w.name as worker_name, dl.shift,
+    SELECT w.name as worker_name, w.avatar as worker_avatar, dl.shift,
       COALESCE(SUM(dl.egg_total),0) as eggs,
       COALESCE(SUM(dl.dead_birds),0) as mortality,
       COUNT(*) as logs
@@ -525,7 +557,7 @@ app.get('/api/stats/workers', authMiddleware('admin'), (req, res) => {
   const grouped = {};
   for (const row of rows) {
     if (!grouped[row.worker_name]) {
-      grouped[row.worker_name] = { worker: row.worker_name, total_eggs: 0, total_mortality: 0, shifts: {} };
+      grouped[row.worker_name] = { worker: row.worker_name, avatar: row.worker_avatar || '', total_eggs: 0, total_mortality: 0, shifts: {} };
     }
     grouped[row.worker_name].shifts[row.shift] = row.eggs;
     grouped[row.worker_name].total_eggs += row.eggs;

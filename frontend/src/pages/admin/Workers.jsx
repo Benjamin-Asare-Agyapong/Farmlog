@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../utils/api';
 import { WorkerIcon, PlusIcon, EditIcon, RoomIcon } from '../../components/Icons';
+import AvatarPicker from '../../components/AvatarPicker';
+import { avatarUrl } from '../../utils/avatar';
 
 export default function Workers() {
   const [workers, setWorkers] = useState([]);
@@ -21,13 +23,13 @@ export default function Workers() {
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ name: '', username: '', pin: '' });
+    setForm({ name: '', username: '', pin: '', avatar: '' });
     setShowModal(true);
   };
 
   const openEdit = (worker) => {
     setEditing(worker);
-    setForm({ name: worker.name, username: worker.username, pin: '' });
+    setForm({ name: worker.name, username: worker.username, pin: '', avatar: worker.avatar || '' });
     setShowModal(true);
   };
 
@@ -35,7 +37,7 @@ export default function Workers() {
     e.preventDefault();
     try {
       if (editing) {
-        const body = { name: form.name, username: form.username, active: editing.active };
+        const body = { name: form.name, username: form.username, avatar: form.avatar, active: editing.active };
         if (form.pin) body.pin = form.pin;
         await api.put(`/workers/${editing.id}`, body);
       } else {
@@ -68,11 +70,6 @@ export default function Workers() {
     setSelectedRooms(prev => prev.includes(roomId) ? prev.filter(id => id !== roomId) : [...prev, roomId]);
   };
 
-  const getAvatarUrl = (name) => {
-    const seed = encodeURIComponent(name || 'user');
-    return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
-  };
-
   return (
     <div style={{ animation: 'pageIn 0.25s ease-out' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
@@ -91,7 +88,7 @@ export default function Workers() {
           <div className="worker-row" key={worker.id} style={{ opacity: worker.active ? 1 : 0.55, flexDirection: 'column', alignItems: 'stretch' }}>
             <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
               <img
-                src={getAvatarUrl(worker.name)}
+                src={avatarUrl(worker.avatar, worker.name)}
                 alt={worker.name}
                 style={{
                   width: 44, height: 44, borderRadius: 12, flexShrink: 0,
@@ -158,6 +155,10 @@ export default function Workers() {
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2>{editing ? 'Edit Worker' : 'Add New Worker'}</h2>
             <form onSubmit={save}>
+              <div className="form-group">
+                <label>Avatar</label>
+                <AvatarPicker value={form.avatar} name={form.name} onChange={avatar => setForm({ ...form, avatar })} />
+              </div>
               <div className="form-group">
                 <label>Full Name</label>
                 <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g., Kwame Mensah" />

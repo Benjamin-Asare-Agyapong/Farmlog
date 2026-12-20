@@ -145,6 +145,13 @@ try {
   }
 } catch {}
 
+for (const table of ['admins', 'workers']) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+  if (!cols.includes('avatar')) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN avatar TEXT DEFAULT ''`);
+  }
+}
+
 // Remove the old CHECK constraint on shift by recreating the table
 try {
   const tableInfo = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='daily_logs'").get();

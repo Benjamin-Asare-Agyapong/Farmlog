@@ -1,11 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../utils/api';
 import { ExportIcon, LogIcon, DownloadIcon } from '../../components/Icons';
-
-function getAvatarUrl(name) {
-  const seed = encodeURIComponent(name || 'user');
-  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
-}
+import { avatarUrl } from '../../utils/avatar';
 
 export default function Logs() {
   const [logs, setLogs] = useState([]);
@@ -110,7 +106,7 @@ export default function Logs() {
                     <td><span className="badge badge-green">{log.room_name}</span></td>
                     <td style={{ fontWeight: 600 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <img src={getAvatarUrl(log.worker_name)} alt={log.worker_name} style={{ width: 24, height: 24, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }} />
+                        <img src={avatarUrl(log.worker_avatar, log.worker_name)} alt={log.worker_name} style={{ width: 24, height: 24, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }} />
                         {log.worker_name}
                       </div>
                     </td>

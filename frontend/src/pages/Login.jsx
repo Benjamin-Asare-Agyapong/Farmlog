@@ -193,19 +193,11 @@ export default function Login() {
                         const v = e.target.value.replace(/\D/g, '');
                         if (v.length <= 1) {
                           const newPin = pin.split(''); newPin[i] = v; setPin(newPin.join(''));
-                          if (v && i < 3) {
-                            const next = e.target.parentElement.nextElementSibling?.querySelector?.('input')
-                              || e.target.parentElement.parentElement.children[i + 1]?.querySelector('input');
-                            next?.focus();
-                          }
+                          if (v) e.target.nextElementSibling?.focus();
                         }
                       }}
                       onKeyDown={e => {
-                        if (e.key === 'Backspace' && !pin[i] && i > 0) {
-                          const prev = e.target.parentElement.previousElementSibling?.querySelector?.('input')
-                            || e.target.parentElement.parentElement.children[i - 1]?.querySelector('input');
-                          prev?.focus();
-                        }
+                        if (e.key === 'Backspace' && !pin[i]) e.target.previousElementSibling?.focus();
                       }}
                     />
                   ))}
