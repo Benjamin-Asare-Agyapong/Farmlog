@@ -1,5 +1,6 @@
 import { Component, useState } from 'react'
 import { avatarUrl } from './utils/avatar'
+import { FARM_NAME, FARM_INITIAL } from './utils/brand'
 import ProfileModal from './components/ProfileModal'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
@@ -22,9 +23,9 @@ function FarmLogo() {
         width: 32, height: 32, borderRadius: 9,
         background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontSize: '0.82rem', fontWeight: 800, color: 'white', flexShrink: 0,
-      }}>F</div>
+      }}>{FARM_INITIAL}</div>
       <div className="farm-logo-text">
-        <h1>FarmLog</h1>
+        <h1>{FARM_NAME}</h1>
         <span>Poultry Management</span>
       </div>
     </div>

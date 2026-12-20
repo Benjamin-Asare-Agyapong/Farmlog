@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FARM_NAME, FARM_INITIAL } from '../utils/brand';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
@@ -73,8 +74,8 @@ export default function Login() {
               background: 'rgba(255,255,255,0.12)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '0.95rem', fontWeight: 800, color: 'white',
-            }}>F</div>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em' }}>FarmLog</span>
+            }}>{FARM_INITIAL}</div>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em' }}>{FARM_NAME}</span>
           </div>
 
           <h1 style={{
@@ -116,8 +117,8 @@ export default function Login() {
             background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: '1.2rem', fontWeight: 800, color: 'white',
             boxShadow: '0 4px 14px rgba(5,150,105,0.25)',
-          }}>F</div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em', color: '#111827' }}>FarmLog</h1>
+          }}>{FARM_INITIAL}</div>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em', color: '#111827' }}>{FARM_NAME}</h1>
           <p style={{ color: '#9CA3AF', fontSize: '0.82rem', fontWeight: 500, marginTop: 4 }}>
             Poultry Farm Management
           </p>

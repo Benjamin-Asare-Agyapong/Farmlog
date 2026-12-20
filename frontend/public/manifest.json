@@ -1,6 +1,6 @@
 {
-  "name": "FarmLog - Poultry Farm Manager",
-  "short_name": "FarmLog",
+  "name": "EANESTTECH FARMS - Poultry Farm Manager",
+  "short_name": "EANESTTECH",
   "description": "Daily poultry farm logging app for workers and managers",
   "start_url": "/",
   "display": "standalone",

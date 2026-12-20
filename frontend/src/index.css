@@ -647,3 +647,12 @@ tr:hover td { background: var(--primary-50); }
   .app-header, .admin-nav, .tab-bar, .offline-banner, button { display: none !important; }
   .card, .content-panel { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
 }
+
+/* Long farm names must not push the header buttons off small phones */
+.farm-logo, .farm-logo-text { min-width: 0; }
+.farm-logo-text h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-user { flex-shrink: 0; }
+@media (max-width: 430px) {
+  .farm-logo { gap: 8px; }
+  .farm-logo-text h1 { font-size: 0.86rem; }
+}
