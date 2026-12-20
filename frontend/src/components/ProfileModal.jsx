@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
@@ -32,7 +33,8 @@ export default function ProfileModal({ onClose }) {
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
-  return (
+  // Rendered on <body>: the header's backdrop-filter would otherwise trap the fixed overlay inside the header.
+  return createPortal(
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <h2>Edit Profile</h2>
@@ -65,6 +67,7 @@ export default function ProfileModal({ onClose }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
