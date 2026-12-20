@@ -1,4 +1,4 @@
-const CACHE_NAME = 'farmlog-v1';
+const CACHE_NAME = 'farmlog-v2';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -23,18 +23,18 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  if (request.url.includes('/api/')) return;
+  const url = new URL(request.url);
+  // Leave other sites (avatar images, fonts) and the API to the browser.
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
+  // Network first, so a new deploy shows up on the next load; the cache is the offline fallback.
   event.respondWith(
-    caches.match(request).then(cached => {
-      const fetchPromise = fetch(request).then(response => {
-        if (response.ok) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
-        }
-        return response;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(request).then(response => {
+      if (response.ok) {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+      }
+      return response;
+    }).catch(() => caches.match(request).then(cached => cached || (request.mode === 'navigate' ? caches.match('/') : Response.error())))
   );
 });

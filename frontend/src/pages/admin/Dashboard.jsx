@@ -98,7 +98,7 @@ export default function Dashboard() {
   if (!stats) return (
     <div style={{ padding: 48, textAlign: 'center' }}>
       <div style={{ width: 64, height: 64, borderRadius: 16, background: '#FEF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '1.5rem', color: '#DC2626' }}>!</div>
-      <p style={{ fontSize: '1rem', fontWeight: 600, color: '#0F172A', marginBottom: 4 }}>Could not load dashboard</p>
+      <p style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>Could not load dashboard</p>
       <p style={{ fontSize: '0.85rem', color: '#94A3B8', marginBottom: 20 }}>Check your connection and try again.</p>
       <button onClick={() => window.location.reload()} className="btn-primary" style={{ width: 'auto', padding: '10px 24px' }}>
         Retry
@@ -156,12 +156,12 @@ export default function Dashboard() {
         <div style={{ marginTop: 20, height: 260, width: '100%' }}>
           <ResponsiveContainer>
             <BarChart data={chart} margin={{ left: -20, right: 8, top: 8 }}>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#F1F5F9" />
+              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94A3B8', fontWeight: 500 }} />
               <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94A3B8' }} />
               <Tooltip
-                cursor={{ fill: 'rgba(22,163,74,0.04)' }}
-                contentStyle={{ borderRadius: 10, border: '1px solid #E2E8F0', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: '0.82rem', padding: '10px 14px' }}
+                cursor={{ fill: 'rgba(16,185,129,0.08)' }}
+                contentStyle={{ borderRadius: 10, background: 'var(--card)', color: 'var(--text)', border: '1px solid var(--border)', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: '0.82rem', padding: '10px 14px' }}
               />
               <Legend wrapperStyle={{ fontSize: '0.78rem', fontWeight: 600 }} />
               <Bar dataKey="eggs" fill="#059669" radius={[6, 6, 0, 0]} name="Eggs" />

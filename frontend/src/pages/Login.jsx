@@ -47,7 +47,7 @@ export default function Login() {
   };
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', background: '#F9FAFB' }}>
+    <div data-theme="light" style={{ minHeight: '100dvh', display: 'flex', background: '#F9FAFB', color: 'var(--text)' }}>
       <style>{`
         @media(min-width:768px){.login-brand{display:flex !important;}.login-mobile-brand{display:none !important;}.login-card-title{display:block !important;}}
         .pin-input{transition:all 0.2s ease;border:1.5px solid #E5E7EB;background:white;}

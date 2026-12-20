@@ -4,7 +4,7 @@ import ProfileModal from './components/ProfileModal'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useAuth } from './context/AuthContext'
-import { DashboardIcon, RoomIcon, WorkerIcon, LogIcon, NoteIcon, ClockIcon, LogoutIcon, SyncIcon, FlockIcon } from './components/Icons'
+import { DashboardIcon, RoomIcon, WorkerIcon, LogIcon, NoteIcon, ClockIcon, LogoutIcon, SyncIcon, FlockIcon, SunIcon, MoonIcon } from './components/Icons'
 import Login from './pages/Login'
 import AdminDashboard from './pages/admin/Dashboard'
 import AdminRooms from './pages/admin/Rooms'
@@ -28,6 +28,22 @@ function FarmLogo() {
         <span>Poultry Management</span>
       </div>
     </div>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
+  const toggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    setTheme(next);
+  };
+  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  return (
+    <button className="btn-logout btn-theme" onClick={toggle} title={label} aria-label={label}>
+      {theme === 'dark' ? <SunIcon style={{ fontSize: '0.9rem' }} /> : <MoonIcon style={{ fontSize: '0.9rem' }} />}
+    </button>
   );
 }
 
@@ -64,6 +80,7 @@ function AppHeader() {
             </>
           )}
           {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
+          <ThemeToggle />
           <button className="btn-logout" onClick={logout}>
             <LogoutIcon style={{ fontSize: '0.82rem' }} />
             <span style={{ display: 'none' }} className="logout-label">Log out</span>
@@ -83,8 +100,8 @@ class ErrorBoundary extends Component {
       return (
         <div style={{ padding: 48, textAlign: 'center', maxWidth: 480, margin: '0 auto' }}>
           <div style={{ width: 64, height: 64, borderRadius: 16, background: '#FEF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '1.5rem', color: '#DC2626' }}>!</div>
-          <h2 style={{ color: '#0F172A', marginBottom: 8, fontSize: '1.25rem' }}>Something went wrong</h2>
-          <p style={{ color: '#64748B', fontSize: '0.88rem', marginBottom: 20 }}>{this.state.error.message}</p>
+          <h2 style={{ color: 'var(--text)', marginBottom: 8, fontSize: '1.25rem' }}>Something went wrong</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: 20 }}>{this.state.error.message}</p>
           <button onClick={() => { this.setState({ error: null }); window.location.reload(); }}
             style={{ padding: '10px 24px', background: '#059669', color: 'white', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: '0.88rem', fontFamily: 'inherit' }}>
             Reload App
