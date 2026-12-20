@@ -1,3 +1,4 @@
+import { isFeedShift } from '../../utils/feed';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../utils/api';
@@ -234,7 +235,7 @@ export default function WorkerHistory() {
               <QuickStat icon={<EggIcon />} label="Eggs" value={log.egg_total} color="#D97706" />
               <QuickStat icon={<EggIcon />} label="Broken" value={log.broken_eggs} color={log.broken_eggs > 0 ? '#EA580C' : 'var(--text-muted)'} />
               <QuickStat icon={<SkullIcon />} label="Dead" value={log.dead_birds} color={log.dead_birds > 0 ? '#DC2626' : 'var(--text-muted)'} />
-              <QuickStat icon={<FeedIcon />} label="Feed" value={log.feed_bags > 0 ? `${log.feed_bags}b` : `${log.feed_kg}kg`} color="#059669" />
+              <QuickStat icon={<FeedIcon />} label="Feed" value={!isFeedShift(log.shift) ? '—' : log.feed_bags > 0 ? `${log.feed_bags}b` : `${log.feed_kg}kg`} color="#059669" />
             </div>
 
             {/* Detail rows */}
@@ -388,7 +389,7 @@ export default function WorkerHistory() {
             </div>
 
             {/* Feed */}
-            <div style={{ marginBottom: 16 }}>
+            {isFeedShift(editForm.shift) && <div style={{ marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                 <div className="icon-box feed" style={{ width: 28, height: 28, fontSize: '0.85rem' }}><FeedIcon /></div>
                 <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Feed</span>
@@ -408,7 +409,7 @@ export default function WorkerHistory() {
                   <span key={t} className={`tag ${editForm.feed_type === t ? 'active' : ''}`} onClick={() => ef('feed_type', editForm.feed_type === t ? '' : t)}>{t}</span>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Water */}
             <div style={{ marginBottom: 16 }}>

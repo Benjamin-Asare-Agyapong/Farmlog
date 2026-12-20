@@ -9,6 +9,8 @@ import {
   RoomIcon, ClockIcon, CheckIcon, WarningIcon
 } from '../../components/Icons';
 
+import { isFeedShift } from '../../utils/feed';
+
 const COLLECTION_TIMES = [
   { id: '8:30 AM',  label: '8:30 AM',  hour: 8,  min: 30 },
   { id: '10:30 AM', label: '10:30 AM', hour: 10, min: 30 },
@@ -167,7 +169,7 @@ export default function WorkerLog() {
               <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Mortality</div>
             </div>
             <div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>{form.feed_bags || form.feed_kg}</div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>{isFeedShift(form.shift) ? (form.feed_bags || form.feed_kg) : '—'}</div>
               <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{form.feed_bags ? 'Feed Bags' : 'Feed Kg'}</div>
             </div>
           </div>
@@ -333,7 +335,7 @@ export default function WorkerLog() {
               return (
                 <button
                   key={ct.id}
-                  onClick={() => f('shift', ct.id)}
+                  onClick={() => setForm(prev => ({ ...prev, shift: ct.id, ...(isFeedShift(ct.id) ? {} : { feed_bags: 0, feed_kg: 0, feed_type: '' }) }))}
                   style={{
                     padding: '14px 12px', borderRadius: 'var(--radius)',
                     border: isActive ? '2px solid var(--primary)' : '1.5px solid var(--border)',
@@ -437,7 +439,7 @@ export default function WorkerLog() {
           {form.broken_reasons.length > 0 && <SummaryRow label="Broken Reasons" value={form.broken_reasons.join(', ')} />}
           <SummaryRow label="Mortality" value={form.dead_birds} color={form.dead_birds > 0 ? 'var(--danger)' : undefined} />
           {form.mortality_causes.length > 0 && <SummaryRow label="Causes" value={form.mortality_causes.join(', ')} />}
-          <SummaryRow label="Feed" value={`${form.feed_bags} bags / ${form.feed_kg} kg${form.feed_type ? ` (${form.feed_type})` : ''}`} />
+          {isFeedShift(form.shift) && <SummaryRow label="Feed" value={`${form.feed_bags} bags / ${form.feed_kg} kg${form.feed_type ? ` (${form.feed_type})` : ''}`} />}
           <SummaryRow label="Water" value={form.water_checked ? `${form.water_type === 'medicine' ? 'Medicine' : 'Clean'}${form.water_liters > 0 ? ` — ${form.water_liters}L` : ''}` : 'Not checked'} />
           <SummaryRow label="Sick / Isolated" value={`${form.sick_birds}${form.sick_symptoms ? ` — ${form.sick_symptoms}` : ''}`} />
           <SummaryRow label="Medication" value={form.medication_given ? `${form.medication_name}${form.medication_dosage ? ` (${form.medication_dosage})` : ''}` : 'None'} />
@@ -569,7 +571,7 @@ export default function WorkerLog() {
       </div>
 
       {/* Section 4 — Feed */}
-      <div className="entry-card" style={{ marginBottom: 14 }}>
+      {isFeedShift(form.shift) && <div className="entry-card" style={{ marginBottom: 14 }}>
         <div className="card-header"><div className="icon-box feed"><FeedIcon /></div>Feed Given</div>
         <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
           <div style={{ flex: 1 }}>
@@ -587,7 +589,7 @@ export default function WorkerLog() {
             <span key={t} className={`tag ${form.feed_type === t ? 'active' : ''}`} onClick={() => f('feed_type', form.feed_type === t ? '' : t)}>{t}</span>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Section 5 — Water */}
       <div className="entry-card" style={{ marginBottom: 14 }}>
