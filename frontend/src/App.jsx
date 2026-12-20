@@ -12,18 +12,10 @@ import AdminFlocks from './pages/admin/Flocks'
 import WorkerLog from './pages/worker/WorkerLog'
 import WorkerHistory from './pages/worker/WorkerHistory'
 
-const avatarGradients = [
-  'linear-gradient(135deg, #3B82F6, #1D4ED8)',
-  'linear-gradient(135deg, #059669, #047857)',
-  'linear-gradient(135deg, #8B5CF6, #6D28D9)',
-  'linear-gradient(135deg, #EF4444, #DC2626)',
-  'linear-gradient(135deg, #F97316, #EA580C)',
-  'linear-gradient(135deg, #0D9488, #0F766E)',
-  'linear-gradient(135deg, #EC4899, #DB2777)',
-  'linear-gradient(135deg, #6366F1, #4F46E5)',
-];
-function getAvatarGradient(name) { return avatarGradients[(name || '').charCodeAt(0) % avatarGradients.length]; }
-function getInitials(name) { return (name || '?').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2); }
+function getAvatarUrl(name) {
+  const seed = encodeURIComponent(name || 'user');
+  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+}
 
 function FarmLogo() {
   return (
@@ -48,9 +40,12 @@ function AppHeader() {
       <div className="app-header-inner">
         <FarmLogo />
         <div className="header-user">
-          <div className="user-avatar" style={{ background: getAvatarGradient(user?.name), boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
-            {getInitials(user?.name)}
-          </div>
+          <img
+            src={getAvatarUrl(user?.name)}
+            alt={user?.name}
+            className="user-avatar"
+            style={{ objectFit: 'cover', boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}
+          />
           <span className="header-user-name">{user?.name}</span>
           <button className="btn-logout" onClick={logout}>
             <LogoutIcon style={{ fontSize: '0.82rem' }} />

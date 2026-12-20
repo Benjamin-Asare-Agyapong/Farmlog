@@ -59,6 +59,11 @@ function LoadingSkeleton() {
   );
 }
 
+function getAvatarUrl(name) {
+  const seed = encodeURIComponent(name || 'user');
+  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
@@ -220,7 +225,12 @@ export default function Dashboard() {
               <tbody>
                 {workerData.map(w => (
                   <tr key={w.worker}>
-                    <td style={{ fontWeight: 600 }}>{w.worker}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <img src={getAvatarUrl(w.worker)} alt={w.worker} style={{ width: 28, height: 28, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
+                        {w.worker}
+                      </div>
+                    </td>
                     <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>{w.shifts?.Morning || 0}</td>
                     <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>{w.shifts?.Afternoon || 0}</td>
                     <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>{w.shifts?.Evening || 0}</td>

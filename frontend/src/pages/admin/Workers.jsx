@@ -68,9 +68,10 @@ export default function Workers() {
     setSelectedRooms(prev => prev.includes(roomId) ? prev.filter(id => id !== roomId) : [...prev, roomId]);
   };
 
-  const getInitials = (name) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-  const avatarColors = ['#1565C0', '#2E7D32', '#7B1FA2', '#C62828', '#E65100', '#00695C', '#4527A0', '#AD1457'];
-  const getColor = (name) => avatarColors[name.charCodeAt(0) % avatarColors.length];
+  const getAvatarUrl = (name) => {
+    const seed = encodeURIComponent(name || 'user');
+    return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+  };
 
   return (
     <div style={{ animation: 'pageIn 0.25s ease-out' }}>
@@ -89,14 +90,14 @@ export default function Workers() {
         {workers.map(worker => (
           <div className="worker-row" key={worker.id} style={{ opacity: worker.active ? 1 : 0.55, flexDirection: 'column', alignItems: 'stretch' }}>
             <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-              <div style={{
-                width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                background: getColor(worker.name), color: 'white',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.02em',
-              }}>
-                {getInitials(worker.name)}
-              </div>
+              <img
+                src={getAvatarUrl(worker.name)}
+                alt={worker.name}
+                style={{
+                  width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+                  objectFit: 'cover', boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
+                }}
+              />
 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div>

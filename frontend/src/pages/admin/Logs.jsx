@@ -2,6 +2,11 @@ import { useState, useEffect } from 'react';
 import { api } from '../../utils/api';
 import { ExportIcon, LogIcon, DownloadIcon } from '../../components/Icons';
 
+function getAvatarUrl(name) {
+  const seed = encodeURIComponent(name || 'user');
+  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+}
+
 export default function Logs() {
   const [logs, setLogs] = useState([]);
   const [rooms, setRooms] = useState([]);
@@ -103,7 +108,12 @@ export default function Logs() {
                       {new Date(log.submitted_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td><span className="badge badge-green">{log.room_name}</span></td>
-                    <td style={{ fontWeight: 600 }}>{log.worker_name}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <img src={getAvatarUrl(log.worker_name)} alt={log.worker_name} style={{ width: 24, height: 24, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }} />
+                        {log.worker_name}
+                      </div>
+                    </td>
                     <td><span className="badge badge-blue">{log.shift}</span></td>
                     <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{log.egg_total}</td>
                     <td style={{ textAlign: 'right', color: log.broken_eggs > 0 ? 'var(--warning)' : 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
