@@ -12,8 +12,17 @@ import AdminFlocks from './pages/admin/Flocks'
 import WorkerLog from './pages/worker/WorkerLog'
 import WorkerHistory from './pages/worker/WorkerHistory'
 
-const avatarColors = ['#3B82F6', '#059669', '#8B5CF6', '#EF4444', '#F97316', '#0D9488', '#7C3AED', '#EC4899'];
-function getAvatarColor(name) { return avatarColors[(name || '').charCodeAt(0) % avatarColors.length]; }
+const avatarGradients = [
+  'linear-gradient(135deg, #3B82F6, #1D4ED8)',
+  'linear-gradient(135deg, #059669, #047857)',
+  'linear-gradient(135deg, #8B5CF6, #6D28D9)',
+  'linear-gradient(135deg, #EF4444, #DC2626)',
+  'linear-gradient(135deg, #F97316, #EA580C)',
+  'linear-gradient(135deg, #0D9488, #0F766E)',
+  'linear-gradient(135deg, #EC4899, #DB2777)',
+  'linear-gradient(135deg, #6366F1, #4F46E5)',
+];
+function getAvatarGradient(name) { return avatarGradients[(name || '').charCodeAt(0) % avatarGradients.length]; }
 function getInitials(name) { return (name || '?').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2); }
 
 function FarmLogo() {
@@ -39,7 +48,7 @@ function AppHeader() {
       <div className="app-header-inner">
         <FarmLogo />
         <div className="header-user">
-          <div className="user-avatar" style={{ background: getAvatarColor(user?.name) }}>
+          <div className="user-avatar" style={{ background: getAvatarGradient(user?.name), boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
             {getInitials(user?.name)}
           </div>
           <span className="header-user-name">{user?.name}</span>
@@ -65,7 +74,7 @@ class ErrorBoundary extends Component {
           <h2 style={{ color: '#0F172A', marginBottom: 8, fontSize: '1.25rem' }}>Something went wrong</h2>
           <p style={{ color: '#64748B', fontSize: '0.88rem', marginBottom: 20 }}>{this.state.error.message}</p>
           <button onClick={() => { this.setState({ error: null }); window.location.reload(); }}
-            style={{ padding: '10px 24px', background: '#16A34A', color: 'white', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: '0.88rem', fontFamily: 'inherit' }}>
+            style={{ padding: '10px 24px', background: '#059669', color: 'white', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: '0.88rem', fontFamily: 'inherit' }}>
             Reload App
           </button>
         </div>
@@ -105,6 +114,15 @@ function App() {
   );
 }
 
+function PageTransition({ children }) {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} style={{ animation: 'pageIn 0.3s ease-out' }}>
+      {children}
+    </div>
+  );
+}
+
 function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -132,14 +150,16 @@ function AdminLayout() {
           ))}
         </nav>
         <main style={{ minWidth: 0 }}>
-          <Routes>
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/rooms" element={<AdminRooms />} />
-            <Route path="/admin/workers" element={<AdminWorkers />} />
-            <Route path="/admin/logs" element={<AdminLogs />} />
-            <Route path="/admin/flocks" element={<AdminFlocks />} />
-            <Route path="*" element={<Navigate to="/admin" replace />} />
-          </Routes>
+          <PageTransition>
+            <Routes>
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/rooms" element={<AdminRooms />} />
+              <Route path="/admin/workers" element={<AdminWorkers />} />
+              <Route path="/admin/logs" element={<AdminLogs />} />
+              <Route path="/admin/flocks" element={<AdminFlocks />} />
+              <Route path="*" element={<Navigate to="/admin" replace />} />
+            </Routes>
+          </PageTransition>
         </main>
       </div>
     </div>
@@ -153,11 +173,13 @@ function WorkerLayout() {
         { path: '/worker', label: 'New Log', icon: <NoteIcon /> },
         { path: '/worker/history', label: "Today's Logs", icon: <ClockIcon /> },
       ]} />
-      <Routes>
-        <Route path="/worker" element={<WorkerLog />} />
-        <Route path="/worker/history" element={<WorkerHistory />} />
-        <Route path="*" element={<Navigate to="/worker" replace />} />
-      </Routes>
+      <PageTransition>
+        <Routes>
+          <Route path="/worker" element={<WorkerLog />} />
+          <Route path="/worker/history" element={<WorkerHistory />} />
+          <Route path="*" element={<Navigate to="/worker" replace />} />
+        </Routes>
+      </PageTransition>
     </>
   );
 }
